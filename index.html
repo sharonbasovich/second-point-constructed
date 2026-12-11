@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Point</title><style>*{box-sizing:border-box}body{margin:0;padding:clamp(1rem,4vw,3rem);background:#e9f0e8;color:#152b22;font:1rem/1.4 system-ui}main{max-width:43rem;margin:auto}h1{font:700 clamp(2.3rem,7vw,4.5rem)/.99 Georgia;letter-spacing:-.045em;margin:.18em 0}p{margin:.55rem 0}.eyebrow{margin:0;color:#31614b;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}.eyebrow span{letter-spacing:.05em}.card{background:#fffdf2;border:1px solid #55746a;border-radius:1rem;padding:clamp(.7rem,3vw,1.3rem);margin:1rem 0}h2{font-size:1.2rem;line-height:1.2;margin:.12em 0 .6em}.buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25rem}button,summary{font:inherit;cursor:pointer}button{color:#183c2c;background:#f6fff6;border:1px solid #527869;border-radius:.45rem;padding:.3rem;min-height:44px}button[aria-pressed=true]{background:#194934;color:white;border-color:#194934}button:focus-visible,summary:focus-visible{outline:3px solid #5348a0;outline-offset:2px}.results{display:flex;flex-wrap:wrap;gap:.4rem}.results span{flex:1 1 46%;padding:.45rem;background:#e4f4e5;border-radius:.45rem}.results strong{font-size:1.18em}#reason,#feedback{border-left:3px solid #3f7259;padding-left:.55rem}summary{padding:.27rem 0}.answers{display:grid;gap:.4rem}.answers button{text-align:left;padding:.5rem}footer{color:#435f54;font-size:.86rem}@media(prefers-reduced-motion:no-preference){button:active{transform:translateY(1px)}}
+</style><script type="module">const tests=Object.freeze([0,1,2,3,4]);
+function observe(x){
+ if(!tests.includes(x)) throw new RangeError('Choose one of the listed trial sizes.');
+ const a=2*x+4,b=4*x;
+ return {x,a,b,distinguishes:a!==b,gap:Math.abs(a-b)};
+}
+const transfer=Object.freeze({earlier:5,later:10,firstA:25,firstB:25,secondA:45,secondB:50});
+function explain(choice){
+ const feedback={
+  meeting:'Both matched at five trays, but A changed from 25 to 45 when trays doubled. B changed from 25 to 50.',
+  steady:'Adding the same amount each time is not enough. A counts the five starting pieces once, so doubling trays does not double its total.',
+  doubles:'Yes. B doubles from 25 to 50 when trays double. A rises only to 45 because its five starting counters are counted once. These results fit the two stated rules; arbitrary rules need more evidence.',
+  unequal:'Different totals rule out the idea that these are the same rule; they do not rule out a proportional relationship for B.'
+ };
+ if (!Object.hasOwn(feedback,choice)) throw new RangeError('Choose a reason.');
+ return {correct:choice==='doubles',message:feedback[choice]};
+}
+
+const get=id=>document.getElementById(id);
+const trials=[...get('trials').querySelectorAll('button')];
+const answers=[...get('answers').querySelectorAll('button')];
+function mark(buttons,on){for(const button of buttons)button.setAttribute('aria-pressed',String(button===on));}
+for(const button of trials) button.addEventListener('click',()=>{
+ const r=observe(Number(button.dataset.x));mark(trials,button);
+ get('a').textContent=r.a;get('b').textContent=r.b;
+ get('reason').textContent=!r.distinguishes?'At 2 minutes both agree. This observation cannot distinguish the two rules.':r.x===0?'At 0 minutes, A already has 4 pieces and B has none. The starting count distinguishes the rules.':`At ${r.x} minute${r.x===1?'':'s'}, the counts differ by ${r.gap} pieces. This trial distinguishes these two rules.`;
+});
+for(const button of answers) button.addEventListener('click',()=>{
+ const result=explain(button.dataset.choice);mark(answers,button);
+ get('feedback').textContent=result.message;
+});
+</script></head>
+<body><main>
+<header><p class="eyebrow">Second Point <span> / reasoning lab</span></p><h1>One match doesn’t prove the rule.</h1><p>Two fictional machines each show <strong>8 pieces in 2 minutes.</strong> One starts with pieces already counted. Pick a second trial to tell them apart.</p></header>
+<section class="card" aria-labelledby="trial"><h2 id="trial">Choose minutes to run</h2><div class="buttons" id="trials" aria-labelledby="trial" role="group"><button data-x="0" aria-pressed="false">0</button><button data-x="1" aria-pressed="false">1</button><button data-x="2" aria-pressed="true">2</button><button data-x="3" aria-pressed="false">3</button><button data-x="4" aria-pressed="false">4</button></div>
+<div aria-live="polite" aria-atomic="true" id="observation"><p class="results"><span>Machine A <strong id="a">8</strong> pieces</span><span>Machine B <strong id="b">8</strong> pieces</span></p><p id="reason">At 2 minutes both agree. This observation cannot distinguish the two rules.</p></div>
+<details id="rules"><summary>How the machines work</summary><p>A starts with 4 pieces and adds 2 per minute. B starts at 0 and adds 4 each minute. A steady increase can describe either kind of rule; only B keeps its output per minute constant for positive time.</p></details></section>
+<section class="card transfer" aria-labelledby="transfer"><h2 id="transfer">Try it with trays</h2><p>Both counters track 25 pieces after 5 trays. When trays double to 10, A shows 45 and B shows 50.</p><p><strong>Which explanation identifies the proportional rule?</strong></p>
+<div class="answers" id="answers">
+<button data-choice="meeting" aria-pressed="false">Both: they matched after five trays.</button>
+<button data-choice="steady" aria-pressed="false">A: adding the same amount makes it proportional.</button>
+<button data-choice="doubles" aria-pressed="false">B: when trays double, its count doubles.</button>
+<button data-choice="unequal" aria-pressed="false">Neither: the totals at ten trays differ.</button>
+</div><p role="status" aria-atomic="true" id="feedback">Choose an explanation to get feedback.</p></section>
+<footer>Fictional scenarios. This checks one response, not a learner’s overall understanding.</footer>
+</main></body></html>
