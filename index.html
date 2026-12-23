@@ -5,6 +5,13 @@ function observe(x){
  const a=2*x+4,b=4*x;
  return {x,a,b,distinguishes:a!==b,gap:Math.abs(a-b)};
 }
+function ratioEvidence(r){
+ if(r.x===0) return 'At zero minutes, total pieces ÷ minutes is undefined. Compare starting counts instead: A starts with 4, B starts with 0.';
+ const aRate=r.a%r.x===0?String(r.a/r.x):r.a+'/'+r.x;
+ const bRate=String(r.b/r.x);
+ const comparison=r.x===2?'Both ratios are 4 at the shared reference trial; that single match does not establish a rule.':'Compared with 4 each at 2 minutes, A’s ratio changes and B’s stays 4. That supports B’s proportional rule among these two fictional rules.';
+ return 'Total pieces ÷ minutes: A = '+aRate+', B = '+bRate+'. '+comparison;
+}
 const transfer=Object.freeze({earlier:5,later:10,firstA:25,firstB:25,secondA:45,secondB:50});
 function explain(choice){
  const feedback={
@@ -24,6 +31,7 @@ function mark(buttons,on){for(const button of buttons)button.setAttribute('aria-
 for(const button of trials) button.addEventListener('click',()=>{
  const r=observe(Number(button.dataset.x));mark(trials,button);
  get('a').textContent=r.a;get('b').textContent=r.b;
+ get('ratio').textContent=ratioEvidence(r);
  get('reason').textContent=!r.distinguishes?'At 2 minutes both agree. This observation cannot distinguish the two rules.':r.x===0?'At 0 minutes, A already has 4 pieces and B has none. The starting count distinguishes the rules.':`At ${r.x} minute${r.x===1?'':'s'}, the counts differ by ${r.gap} pieces. This trial distinguishes these two rules.`;
 });
 for(const button of answers) button.addEventListener('click',()=>{
@@ -36,7 +44,7 @@ for(const button of answers) button.addEventListener('click',()=>{
 <body><main>
 <header><p class="eyebrow">Second Point <span> / reasoning lab</span></p><h1>One match doesn’t prove the rule.</h1><p>Two fictional machines each show <strong>8 pieces in 2 minutes.</strong> One starts with pieces already counted. Pick a second trial to tell them apart.</p></header>
 <section class="card" aria-labelledby="trial"><h2 id="trial">Choose minutes to run</h2><div class="buttons" id="trials" aria-labelledby="trial" role="group"><button data-x="0" aria-pressed="false">0</button><button data-x="1" aria-pressed="false">1</button><button data-x="2" aria-pressed="true">2</button><button data-x="3" aria-pressed="false">3</button><button data-x="4" aria-pressed="false">4</button></div>
-<div aria-live="polite" aria-atomic="true" id="observation"><p class="results"><span>Machine A <strong id="a">8</strong> pieces</span><span>Machine B <strong id="b">8</strong> pieces</span></p><p id="reason">At 2 minutes both agree. This observation cannot distinguish the two rules.</p></div>
+<div aria-live="polite" aria-atomic="true" id="observation"><p class="results"><span>Machine A <strong id="a">8</strong> pieces</span><span>Machine B <strong id="b">8</strong> pieces</span></p><p id="reason">At 2 minutes both agree. This observation cannot distinguish the two rules.</p><p id="ratio">Total pieces ÷ minutes: A = 4, B = 4. Both ratios are 4 at the shared reference trial; that single match does not establish a rule.</p></div>
 <details id="rules"><summary>How the machines work</summary><p>A starts with 4 pieces and adds 2 per minute. B starts at 0 and adds 4 each minute. A steady increase can describe either kind of rule; only B keeps its output per minute constant for positive time.</p></details></section>
 <section class="card transfer" aria-labelledby="transfer"><h2 id="transfer">Try it with trays</h2><p>Each counter has a fixed starting count and its own fixed number of pieces added per tray. Both counters track 25 pieces after 5 trays. When trays double to 10, A shows 45 and B shows 50.</p><p><strong>Which explanation identifies the proportional rule?</strong></p>
 <div class="answers" id="answers">
