@@ -2,7 +2,7 @@
 
 Open [the live reasoning lab](https://sharonbasovich.github.io/second-point-constructed/) or open `index.html` locally.
 
-The page opens on a 3D scene: pull the slider to move time, drag the towers to turn them, and switch between Machines, Trays and Savings jars. The lesson is below it.
+The page opens on a 3D scene: pull the slider to move time, drag the towers to turn them, and switch between Machines, Trays and Savings jars. The lesson is below it. If a browser can't show 3D, the same towers are drawn flat.
 
 | Setup | A | B | Match | Later |
 | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ npm install
 npm run build
 ```
 
-`src/lesson.js` holds the lesson's logic. `src/stage.js` draws the 3D scene and `src/app.js` runs its controls.
+`src/lesson.js` holds the lesson's logic. `src/stage.js` draws the 3D scene, `src/flat.js` draws the flat version and `src/app.js` runs the controls.
 
 To check the built page in Chromium:
 
