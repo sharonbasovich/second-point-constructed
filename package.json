@@ -1,0 +1,14 @@
+{
+  "name": "second-point",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node check.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "6.0.1",
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
