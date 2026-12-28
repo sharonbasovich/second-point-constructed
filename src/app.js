@@ -1,8 +1,10 @@
 import { Stage, SCENES, clamp } from './stage.js';
+import { Flat } from './flat.js';
 import './lesson.js';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const box = $('stage'), cv = $('c'), sl = $('t');
 let S = null; try { S = new Stage(cv, { ratio: Math.min(devicePixelRatio || 1, 1.75) }); } catch (e) { cv.hidden = true; }
+let F = null; if (!S) try { F = new Flat(cv); } catch (e) { /* numbers and slider still work */ }
 let key = 'machines', t = 2, want = 2, held = false, yaw = .5, yawV = 0, spin = false, lastX = 0, jar = 0, flow = 0, prev = performance.now(), touched = false, na = 8, nb = 8, view = null;
 
 // how to frame two towers of any height, on any screen
@@ -32,7 +34,7 @@ cv.addEventListener('pointerdown', e => { spin = true; lastX = e.clientX; cv.set
 cv.addEventListener('pointermove', e => { if (!spin) return; const d = (e.clientX - lastX) / box.clientWidth; lastX = e.clientX; yaw -= d * 4.4; yawV = -d * 4.4 * 60; });
 const drop = () => { spin = false; cv.classList.remove('held'); }; cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
 
-function size() { if (S) S.size(box.clientWidth, box.clientHeight); }
+function size() { (S || F)?.size(box.clientWidth, box.clientHeight); }
 addEventListener('resize', size); size(); setup('machines');
 let seen = true; new IntersectionObserver(e => seen = e[0].isIntersecting).observe(box);
 function tick(now) {
@@ -40,7 +42,7 @@ function tick(now) {
   const c = SCENES[key], old = t, sp = calm ? 1 : 1 - Math.exp(-dt * (held ? 9 : 5)); { const d = want - t, step = Math.sign(d) * Math.min(Math.abs(d), Math.max(Math.abs(d) * sp, dt * (calm ? 99 : .85))); t += step; } if (!held && +sl.value !== want) { const v = +sl.value + (want - sl.value) * sp; sl.value = Math.abs(want - v) < .003 ? want : v; }
   flow += ((Math.abs(t - old) / Math.max(dt, .001) > .12 && t > old ? 1 : 0) - flow) * (1 - Math.exp(-dt * 7)); if (t !== old || t === want) labels();
   if (!spin) { yaw += yawV * dt; yawV *= Math.exp(-dt * 2.6); }
-  if (!S) return; const time = now / 1000, X = 1.62;
+  if (!S) { F?.draw(key, t); return; } const time = now / 1000, X = 1.62;
   const a = Math.floor(c.a(t) + 1e-4), b = Math.floor(c.b(t) + 1e-4);
   if (!calm) { if (a > na) S.events.push({ time, x: -X, y: a * c.h, z: 0, color: '#dfe7f2', seed: a, n: 10 }); if (b > nb) S.events.push({ time, x: X, y: b * c.h, z: 0, color: '#ffb84a', seed: b + 500, n: Math.min(40, 8 + (b - nb) * 2) }); }
   na = a; nb = b; while (S.events.length > 60) S.events.shift();
